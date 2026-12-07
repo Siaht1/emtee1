@@ -1,0 +1,99 @@
+/* Nền lưới tọa độ chiến thuật tối màu */
+.canvas-grid {
+    background-color: #03060c;
+    background-image: 
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.08) 0%, transparent 65%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15, 23, 42, 0.5) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.5) 1px, transparent 1px);
+    background-size: 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+/* Thanh cuộn tinh gọn */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-track {
+    background: #03060c;
+}
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}
+
+/* Tùy chỉnh input color */
+input[type="color"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border: none;
+    padding: 0;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.35), inset 0 0 10px rgba(16, 185, 129, 0.2); }
+    50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.5), inset 0 0 14px rgba(245, 158, 11, 0.25); }
+}
+.btn-deploy-pve {
+    animation: pulseGlow 2.4s infinite ease-in-out;
+}
+
+/* === PVE MODE: TỐI ƯU KHÔNG GIAN CHIẾN ĐẤU === */
+/* Ẩn bảng thông số Telemetry góc dưới trái */
+.pve-mode #hangar-telemetry {
+    display: none !important;
+}
+
+/* HUD PVE - góc trái, ngang thanh máu */
+body.pve-active #weapon-hotbar {
+    position: absolute !important;
+    top: 3% !important;
+    left: 22% !important;
+    right: auto !important;
+    bottom: auto !important;
+
+    transform: translateY(-50%) !important;
+    transform-origin: center !important;
+    transform: scale(1.25) !important;
+}
+body.pve-active #skill-hotbar {
+    position: absolute !important;
+    top: 3% !important;
+    left: 68% !important;
+    right: auto !important;
+    bottom: auto !important;
+
+    transform: translateY(-50%) !important;
+    transform-origin: center !important;
+    transform: scale(1.25) !important;    
+}
+body:not(.pve-active) #weapon-hotbar {
+    position: absolute !important;
+    top: auto !important;
+    right: 350px !important;
+    bottom: 20px !important;
+    left: auto !important;
+    transform: none !important;
+    transform: scale(1.25) !important;
+}
+body:not(.pve-active) #skill-hotbar {
+    position: absolute !important;
+    top: auto !important;
+    right: 70px !important;
+    bottom: 20px !important;
+    left: auto !important;
+    transform: none !important;
+    transform: scale(1.25) !important;
+}

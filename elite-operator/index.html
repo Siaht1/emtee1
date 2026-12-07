@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELITE OPERATOR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <script src="js/config/tailwind.config.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans h-screen w-screen overflow-hidden flex flex-col md:flex-row select-none">
+
+    <!-- Khu vực Sân khấu / Viewport Game -->
+    <main id="arena" class="relative flex-1 h-full min-h-0 min-w-0 canvas-grid overflow-hidden cursor-crosshair flex items-center justify-center">
+        
+        <!-- Thanh hướng dẫn phím tắt nổi phía trên (Hangar Mode) -->
+        <div id="hangar-top-bar" class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="bg-slate-950/90 backdrop-blur-md border border-slate-800/90 px-3.5 py-2 rounded-lg shadow-2xl flex flex-wrap items-center gap-2.5 text-[11px] text-slate-300">
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-sky-400 font-mono font-bold">WASD</kbd>
+                    <span>Di chuyển</span>
+                </span>
+                <span class="text-slate-700">|</span>
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-amber-400 font-mono font-bold">SHIFT</kbd>
+                    <span>Lướt</span>
+                </span>
+                <span class="text-slate-700">|</span>
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-rose-400 font-mono font-bold">Click / Space</kbd>
+                    <span>Tấn công</span>
+                </span>
+                <span class="text-slate-700">|</span>
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-emerald-400 font-mono font-bold">Q E</kbd>
+                    <span>Vũ Khí</span>
+                </span>
+                <span class="text-slate-700">|</span>
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-cyan-300 font-mono font-bold">Z X C</kbd>
+                    <span>Kỹ năng</span>
+                </span>
+                <span class="text-slate-700">|</span>
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-sky-400 font-mono font-bold">1 2 3</kbd>
+                    <span>Lớp</span>
+                </span>
+                <span class="text-slate-700">|</span>
+                <span class="flex items-center gap-1.5">
+                    <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-sky-400 font-mono font-bold">R</kbd>
+                    <span>Màu</span>
+                </span>
+            </div>
+
+            <button id="btn-stage-deploy" class="pointer-events-auto btn-deploy-pve px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 hover:from-emerald-400 hover:to-amber-400 text-slate-950 font-black text-xs tracking-wider uppercase flex items-center gap-2 transition active:scale-95 border border-emerald-300/60">
+                <span>⚔️ VÀO TRẬN (PVE WAVE)</span>
+            </button>
+        </div>
+
+        <!-- HUD CHIẾN ĐẤU PVE (Tối giản - Không che tầm nhìn) -->
+        <div id="pve-hud" class="hidden absolute inset-0 z-20 pointer-events-none">
+            <!-- Top-Left: Thanh Sinh Lực & Năng Lượng Lướt siêu gọn -->
+            <div class="absolute top-3 left-3 pointer-events-auto">
+                <div id="pve-hp-dash-box" class="bg-slate-950/75 backdrop-blur-sm border border-slate-800/80 px-2.5 py-2 rounded-lg w-44">
+                    <div class="flex items-baseline justify-between font-mono mb-1">
+                        <span id="pve-operator-tag" class="text-[10px] font-extrabold tracking-wider text-sky-400">SPECTRE</span>
+                        <span id="pve-hp-text" class="text-[11px] font-bold text-slate-100">100 / 100</span>
+                    </div>
+                    <!-- Thanh HP -->
+                    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-1">
+                        <div id="pve-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-150" style="width: 100%"></div>
+                    </div>
+                    <!-- Thanh Dash tích hợp mỏng bên dưới -->
+                    <div class="flex items-center gap-1.5">
+                        <div class="flex-1 h-1 bg-slate-900 rounded-full overflow-hidden">
+                            <div id="pve-dash-bar" class="h-full bg-amber-400 rounded-full transition-none" style="width: 100%"></div>
+                        </div>
+                        <span id="pve-dash-text" class="text-[8px] font-mono text-amber-400/90 font-bold">SHIFT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top-Center: Chỉ giữ Wave / Còn / Kill (Cắt bỏ Score để thoáng góc nhìn trên) -->
+            <div class="absolute top-3 left-1/2 -translate-x-1/2 pointer-events-auto">
+                <div class="bg-slate-950/75 backdrop-blur-sm border border-slate-800/80 px-3.5 py-1 rounded-full flex items-center gap-3 font-mono shadow-lg">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-[9px] text-slate-400 uppercase">WAVE</span>
+                        <span id="pve-wave-num" class="text-sm font-black text-amber-400">01</span>
+                    </div>
+                    <span class="text-slate-700 text-xs">•</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-[9px] text-slate-400 uppercase">ĐỊCH</span>
+                        <span id="pve-enemies-left" class="text-sm font-black text-rose-400">0</span>
+                    </div>
+                    <span class="text-slate-700 text-xs">•</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-[9px] text-slate-400 uppercase">HẠ</span>
+                        <span id="pve-kills-num" class="text-sm font-black text-sky-400">0</span>
+                    </div>
+                    <!-- Giữ ID ẩn để JS không bị lỗi null nếu có cập nhật -->
+                    <span id="pve-score-num" class="hidden">0</span>
+                </div>
+            </div>
+
+            <!-- Top-Right: Nút về xưởng gọn nhẹ -->
+            <div class="absolute top-3 right-3 pointer-events-auto">
+                <button id="btn-exit-pve" class="px-2.5 py-1.5 rounded-lg bg-slate-950/75 hover:bg-rose-950/80 backdrop-blur-sm border border-slate-800 hover:border-rose-500/50 text-slate-300 hover:text-rose-200 font-mono font-bold text-[10px] tracking-wider flex items-center gap-1 transition active:scale-95">
+                    <span>✕ THOÁT</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner Thông Báo Wave Giữa Màn Hình (Gọn hơn) -->
+        <div id="wave-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center">
+            <div class="bg-slate-950/80 backdrop-blur-sm border-y border-amber-500/50 px-8 py-1.5">
+                <div id="wave-banner-sub" class="text-[9px] font-mono font-bold tracking-[0.3em] text-amber-400 uppercase">INCOMING HOSTILES</div>
+                <div id="wave-banner-title" class="text-lg font-black text-white tracking-widest uppercase">WAVE 01</div>
+            </div>
+        </div>
+
+        <!-- Màn Hình Kết Thúc GAME OVER -->
+        <div id="gameover-modal" class="hidden absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-slate-900/95 border border-rose-500/50 rounded-2xl p-6 shadow-[0_0_50px_rgba(244,63,94,0.25)] text-center space-y-5">
+                <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-400 text-[10px] font-mono font-bold tracking-widest uppercase mb-2">
+                        OPERATOR DOWN // KIA
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white tracking-wider uppercase">NHIỆM VỤ THẤT BẠI</h2>
+                    <p id="go-operator-summary" class="text-xs text-slate-400 mt-1 font-mono">ĐẶC NHIỆM: SPECTRE</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 bg-slate-950/90 border border-slate-800 p-3.5 rounded-xl font-mono">
+                    <div>
+                        <div class="text-[10px] text-slate-500 uppercase">WAVE ĐẠT</div>
+                        <div id="go-wave" class="text-xl font-black text-amber-400 mt-0.5">1</div>
+                    </div>
+                    <div class="border-x border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase">HẠ GỤC</div>
+                        <div id="go-kills" class="text-xl font-black text-sky-400 mt-0.5">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 uppercase">TỔNG ĐIỂM</div>
+                        <div id="go-score" class="text-xl font-black text-emerald-400 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button id="btn-go-retry" class="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg transition active:scale-95">
+                        🔄 CHƠI LẠI
+                    </button>
+                    <button id="btn-go-hangar" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs uppercase tracking-wider transition active:scale-95">
+                        ⚙️ VỀ XƯỞNG ĐỘ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHUNG VŨ KHÍ: [BASE] / [Q] / [E] -->
+        <div id="weapon-hotbar" class="absolute top-15 left-3 right-auto z-20 flex items-center gap-2 bg-slate-950/85 backdrop-blur-md border border-slate-700/90 px-2 py-1.5 rounded-xl shadow-2xl">
+            <div id="weapon-dock" class="flex items-center gap-1">
+                <button id="stage-wpn-base" data-weapon="base" class="skill-card relative overflow-hidden w-14 sm:w-16 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 rounded-md px-1 py-0.5 text-left transition active:scale-95 group">
+                    <div id="stage-wpn-cd-overlay-base" class="absolute inset-x-0 bottom-0 bg-slate-950/85 pointer-events-none transition-none" style="height: 0%"></div>
+                    <div class="relative z-10 flex items-center justify-between">
+                        <span class="text-[8px] font-mono font-extrabold text-sky-400">BASE</span>
+                        <span id="stage-wpn-badge-base" class="text-[7px] font-mono text-emerald-400/80 truncate max-w-[36px]">SNIPER</span>
+                    </div>
+                    <div id="stage-wpn-name-base" class="relative z-10 text-[8px] font-bold text-slate-100 truncate mt-0.5">Viper SR-9</div>
+                </button>
+
+                <button id="stage-wpn-Q" data-weapon="Q" class="skill-card relative overflow-hidden w-14 sm:w-16 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 rounded-md px-1 py-0.5 text-left transition active:scale-95 group">
+                    <div id="stage-wpn-cd-overlay-Q" class="absolute inset-x-0 bottom-0 bg-slate-950/85 pointer-events-none transition-none" style="height: 0%"></div>
+                    <div class="relative z-10 flex items-center justify-between">
+                        <kbd class="text-[8px] font-mono font-extrabold text-sky-400">Q</kbd>
+                        <span id="stage-wpn-cooldown-Q" class="text-[7px] font-mono text-emerald-400 font-bold">READY</span>
+                    </div>
+                    <div id="stage-wpn-name-Q" class="relative z-10 text-[8px] font-bold text-slate-100 truncate mt-0.5">Disruption</div>
+                </button>
+
+                <button id="stage-wpn-E" data-weapon="E" class="skill-card relative overflow-hidden w-14 sm:w-16 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 rounded-md px-1 py-0.5 text-left transition active:scale-95 group">
+                    <div id="stage-wpn-cd-overlay-E" class="absolute inset-x-0 bottom-0 bg-slate-950/85 pointer-events-none transition-none" style="height: 0%"></div>
+                    <div class="relative z-10 flex items-center justify-between">
+                        <kbd class="text-[8px] font-mono font-extrabold text-sky-400">E</kbd>
+                        <span id="stage-wpn-badge-E" class="text-[7px] font-mono text-slate-400 truncate max-w-[36px]">GLAIVE</span>
+                    </div>
+                    <div id="stage-wpn-name-E" class="relative z-10 text-[8px] font-bold text-slate-100 truncate mt-0.5">Holo-Glaive</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- KHUNG KỸ NĂNG: [Z] / [X] / [C] -->
+        <div id="skill-hotbar" class="absolute top-15 left-3 right-auto z-20 flex items-center gap-2 bg-slate-950/85 backdrop-blur-md border border-slate-700/90 px-2 py-1.5 rounded-xl shadow-2xl">
+            <div id="skill-dock" class="flex items-center gap-1">
+                <!-- Skill Z -->
+                <button id="skill-card-Z" data-skill="Z" class="skill-card relative overflow-hidden w-14 sm:w-16 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 rounded-md px-1 py-0.5 text-left transition active:scale-95 group">
+                    <div id="skill-cd-overlay-Z" class="absolute inset-x-0 bottom-0 bg-slate-950/85 pointer-events-none transition-none" style="height: 0%"></div>
+                    <div class="relative z-10 flex items-center justify-between">
+                        <kbd class="text-[8px] font-mono font-extrabold text-sky-400">Z</kbd>
+                        <span id="skill-status-Z" class="text-[7px] font-mono font-bold text-emerald-400">RDY</span>
+                    </div>
+                    <div id="skill-name-Z" class="relative z-10 text-[8px] font-bold text-slate-100 truncate mt-0.5">Cloak</div>
+                    <div id="skill-desc-Z" class="hidden"></div>
+                </button>
+
+                <!-- Skill X -->
+                <button id="skill-card-X" data-skill="X" class="skill-card relative overflow-hidden w-14 sm:w-16 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 rounded-md px-1 py-0.5 text-left transition active:scale-95 group">
+                    <div id="skill-cd-overlay-X" class="absolute inset-x-0 bottom-0 bg-slate-950/85 pointer-events-none transition-none" style="height: 0%"></div>
+                    <div class="relative z-10 flex items-center justify-between">
+                        <kbd class="text-[8px] font-mono font-extrabold text-sky-400">X</kbd>
+                        <span id="skill-status-X" class="text-[7px] font-mono font-bold text-emerald-400">RDY</span>
+                    </div>
+                    <div id="skill-name-X" class="relative z-10 text-[8px] font-bold text-slate-100 truncate mt-0.5">Rail Pierce</div>
+                    <div id="skill-desc-X" class="hidden"></div>
+                </button>
+
+                <!-- Skill C -->
+                <button id="skill-card-C" data-skill="C" class="skill-card relative overflow-hidden w-14 sm:w-16 bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 rounded-md px-1 py-0.5 text-left transition active:scale-95 group">
+                    <div id="skill-cd-overlay-C" class="absolute inset-x-0 bottom-0 bg-slate-950/85 pointer-events-none transition-none" style="height: 0%"></div>
+                    <div class="relative z-10 flex items-center justify-between">
+                        <kbd class="text-[8px] font-mono font-extrabold text-sky-400">C</kbd>
+                        <span id="skill-status-C" class="text-[7px] font-mono font-bold text-emerald-400">RDY</span>
+                    </div>
+                    <div id="skill-name-C" class="relative z-10 text-[8px] font-bold text-slate-100 truncate mt-0.5">EMP Nova</div>
+                    <div id="skill-desc-C" class="hidden"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Hiển thị thông số Telemetry góc dưới trái (Tự ẩn khi vào PvE) -->
+        <div id="hangar-telemetry" class="hidden lg:flex absolute bottom-4 left-4 z-10 bg-slate-950/90 backdrop-blur-md border border-slate-800/90 px-3 py-1.5 rounded-lg text-[11px] font-mono text-slate-400 items-center gap-2.5 pointer-events-none">
+            <span id="hud-pos">POS: +000, +000</span>
+            <span class="text-slate-700">|</span>
+            <span id="hud-angle">HDG: 000°</span>
+            <span class="text-slate-700">|</span>
+            <span id="hud-weapon" class="text-sky-300 font-semibold">WPN: VIPER SR-9</span>
+            <span class="text-slate-700">|</span>
+            <span id="hud-dash" class="text-emerald-400 font-semibold">DASH: READY</span>
+        </div>
+
+        <!-- Sân khấu SVG chính -->
+        <svg id="stage-svg" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <filter id="stage-glow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+            </defs>
+
+            <g id="camera-shake-group">
+                <g id="origin-marker" opacity="0.45">
+                    <circle cx="0" cy="0" r="85" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="8 6"/>
+                    <circle cx="0" cy="0" r="42" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="2 4"/>
+                    <line x1="-18" y1="0" x2="18" y2="0" stroke="#475569" stroke-width="1"/>
+                </g>
+                <g id="fx-under-layer"></g>
+                <g id="enemies-layer"></g>
+                <g id="character-transform">
+                    <svg id="character-svg" x="-70" y="-70" width="140" height="140" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"></svg>
+                </g>
+                <g id="fx-over-layer"></g>
+            </g>
+
+            <!-- Tâm ngắm chiến thuật (Tactical Reticle) -->
+            <g id="reticle" pointer-events="none">
+                <polygon points="0,-14 14,0 0,14 -14,0" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.6"/>
+                <line x1="-19" y1="0" x2="-8" y2="0" stroke="#38bdf8" stroke-width="1.5"/>
+                <line x1="8" y1="0" x2="19" y2="0" stroke="#38bdf8" stroke-width="1.5"/>
+                <line x1="0" y1="-19" x2="0" y2="-8" stroke="#38bdf8" stroke-width="1.5"/>
+                <line x1="0" y1="8" x2="0" y2="19" stroke="#38bdf8" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="2" fill="#f43f5e"/>
+            </g>
+        </svg>
+    </main>
+
+    <!-- Bảng Điều Khiển Tùy Chỉnh (Hangar Sidebar - giữ nguyên toàn bộ) -->
+    <aside id="hangar-sidebar" class="w-full md:w-80 lg:w-96 h-[46vh] md:h-full min-h-0 min-w-0 bg-slate-950 border-t md:border-t-0 md:border-l border-slate-800/90 flex flex-col z-20 shadow-2xl">
+        <div class="p-4 border-b border-slate-800/90 flex items-center justify-between shrink-0 bg-slate-900/40">
+            <div>
+                <h1 class="text-sm font-extrabold text-white tracking-wider uppercase flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-sky-500 inline-block rotate-45 shadow-[0_0_10px_#0ea5e9]"></span>
+                    ELITE OPERATOR
+                </h1>
+                <p class="text-[10px] text-slate-400 mt-0.5 font-mono tracking-widest">BLACK OPS VECTOR FORGE</p>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+            <!-- 1. Chọn Lớp Nhân Vật -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Đặc nhiệm tinh nhuệ</label>
+                    <span class="text-[10px] font-mono text-slate-500">[Phím 1-3]</span>
+                </div>
+                <div class="grid grid-cols-6 gap-2" id="class-selector">
+                    <button data-class="spectre" class="class-btn active p-2.5 rounded-lg border text-left transition flex flex-col gap-1 bg-sky-500/15 border-sky-500 text-white">
+                        <span class="text-xs font-extrabold tracking-tight text-sky-300">SPECTRE</span>
+                        <span class="text-[10px] text-slate-400 leading-tight">Sát thủ bắn tỉa & Khăn choàng</span>
+                    </button>
+                    <button data-class="kensei" class="class-btn p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-slate-300 text-left transition flex flex-col gap-1">
+                        <span class="text-xs font-extrabold tracking-tight">KENSEI</span>
+                        <span class="text-[10px] text-slate-400 leading-tight">Oni Samurai & Katana nhiệt</span>
+                    </button>
+                    <button data-class="warden" class="class-btn p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-slate-300 text-left transition flex flex-col gap-1">
+                        <span class="text-xs font-extrabold tracking-tight">WARDEN</span>
+                        <span class="text-[10px] text-slate-400 leading-tight">Exo-Suit, Khiên & Pháo xoay</span>
+                    </button>
+                    <button data-class="phantom" class="class-btn p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-slate-300 text-left transition flex flex-col gap-1">
+                        <span class="text-xs font-extrabold tracking-tight">PHANTOM</span>
+                        <span class="text-[10px] text-slate-400 leading-tight">Chrono Disc & Time Rewind</span>
+                    </button>
+                    <button data-class="valkyrie" class="class-btn p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-slate-300 text-left transition flex flex-col gap-1">
+                        <span class="text-xs font-extrabold tracking-tight">VALKYRIE</span>
+                        <span class="text-[10px] text-slate-400 leading-tight">Solar Whip & Heaven's Wrath</span>
+                    </button>
+                    <button data-class="titan" class="class-btn p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-slate-300 text-left transition flex flex-col gap-1">
+                        <span class="text-xs font-extrabold tracking-tight">TITAN</span>
+                        <span class="text-[10px] text-slate-400 leading-tight">Seismic Fist & Supernova</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Kho Vũ Khí -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Kho vũ khí tác chiến</label>
+                    <span class="text-[10px] font-mono text-slate-500">[Phím Q / E]</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2" id="sidebar-weapon-selector">
+                    <button data-weapon="base" class="sidebar-wpn-btn active p-2 rounded-lg border border-emerald-500 bg-emerald-500/15 text-left transition flex flex-col gap-0.5">
+                        <span class="text-[9px] font-mono font-bold text-emerald-300">[BASE]</span>
+                        <span id="sb-wpn-name-base" class="text-[11px] font-extrabold text-white truncate">Viper SR-9</span>
+                        <span id="sb-wpn-desc-base" class="text-[9px] text-slate-400 leading-tight truncate">Bắn tỉa đơn</span>
+                    </button>
+                    <button data-weapon="Q" class="sidebar-wpn-btn p-2 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-left transition flex flex-col gap-0.5">
+                        <span class="text-[9px] font-mono font-bold text-emerald-400">[PHÍM Q]</span>
+                        <span id="sb-wpn-name-Q" class="text-[11px] font-extrabold text-slate-200 truncate">Disruption Field</span>
+                        <span id="sb-wpn-desc-Q" class="text-[9px] text-slate-400 leading-tight truncate">Vùng EMP 3s, địch chậm 60%</span>
+                        <span id="sb-wpn-cooldown-Q" class="text-[9px] font-mono text-cyan-400">READY</span>
+                    </button>
+                    <button data-weapon="E" class="sidebar-wpn-btn p-2 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-900 text-left transition flex flex-col gap-0.5">
+                        <span class="text-[9px] font-mono font-bold text-emerald-400">[PHÍM E]</span>
+                        <span id="sb-wpn-name-E" class="text-[11px] font-extrabold text-slate-200 truncate">Holo-Glaive</span>
+                        <span id="sb-wpn-desc-E" class="text-[9px] text-slate-400 leading-tight truncate">Phi tiêu nảy bật</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Hệ thống ngụy trang -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3. Hệ thống ngụy trang</label>
+                    <span class="text-[10px] font-mono text-slate-500">[Phím R]</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-preset="shadow" class="preset-btn py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-center gap-1.5 transition">
+                        <span class="w-2 h-2 rounded-xs bg-sky-400"></span> Shadow Ops
+                    </button>
+                    <button data-preset="oni" class="preset-btn py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-center gap-1.5 transition">
+                        <span class="w-2 h-2 rounded-xs bg-rose-500"></span> Crimson Oni
+                    </button>
+                    <button data-preset="arctic" class="preset-btn py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-center gap-1.5 transition">
+                        <span class="w-2 h-2 rounded-xs bg-cyan-300"></span> Arctic Ghost
+                    </button>
+                    <button data-preset="volt" class="preset-btn py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-center gap-1.5 transition">
+                        <span class="w-2 h-2 rounded-xs bg-yellow-400"></span> Cyber Volt
+                    </button>
+                    <button data-preset="syndicate" class="preset-btn py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-center gap-1.5 transition">
+                        <span class="w-2 h-2 rounded-xs bg-amber-500"></span> Gold Spec
+                    </button>
+                    <button data-preset="venom" class="preset-btn py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-center gap-1.5 transition">
+                        <span class="w-2 h-2 rounded-xs bg-emerald-400"></span> Venom Ops
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Hợp kim & Năng lượng -->
+            <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">4. Hợp kim & Năng lượng</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center justify-between bg-slate-900/80 border border-slate-800 p-2 rounded-lg cursor-pointer hover:border-slate-700 transition">
+                        <span class="text-xs text-slate-300">Giáp chính</span>
+                        <input type="color" id="color-primary" value="#161d2b" class="w-6 h-6 rounded cursor-pointer bg-transparent">
+                    </label>
+                    <label class="flex items-center justify-between bg-slate-900/80 border border-slate-800 p-2 rounded-lg cursor-pointer hover:border-slate-700 transition">
+                        <span class="text-xs text-slate-300">Khăn / Giáp vai</span>
+                        <input type="color" id="color-secondary" value="#273349" class="w-6 h-6 rounded cursor-pointer bg-transparent">
+                    </label>
+                    <label class="flex items-center justify-between bg-slate-900/80 border border-slate-800 p-2 rounded-lg cursor-pointer hover:border-slate-700 transition">
+                        <span class="text-xs text-slate-300">Visor / Lõi</span>
+                        <input type="color" id="color-glow" value="#38bdf8" class="w-6 h-6 rounded cursor-pointer bg-transparent">
+                    </label>
+                    <label class="flex items-center justify-between bg-slate-900/80 border border-slate-800 p-2 rounded-lg cursor-pointer hover:border-slate-700 transition">
+                        <span class="text-xs text-slate-300">Vũ khí</span>
+                        <input type="color" id="color-weapon" value="#3f4c63" class="w-6 h-6 rounded cursor-pointer bg-transparent">
+                    </label>
+                </div>
+            </div>
+
+            <!-- 5. Hiệu ứng -->
+            <div class="space-y-2 pt-1">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">5. Hiệu ứng</label>
+                <div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+                    <span class="text-xs text-slate-300">Tia laser ngắm chiến thuật</span>
+                    <input type="checkbox" id="toggle-aimline" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </div>
+                <div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-800/80">
+                    <span class="text-xs text-slate-300">Bóng đổ & Chuyển động thở</span>
+                    <input type="checkbox" id="toggle-idle" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-800/90 bg-slate-950 space-y-2.5 shrink-0">
+            <button id="btn-sidebar-deploy" class="w-full py-3 px-4 btn-deploy-pve bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:to-amber-300 text-slate-950 rounded-xl text-xs font-black tracking-wider uppercase transition flex items-center justify-center gap-2 active:scale-95 border border-emerald-200/70">
+                <span>⚔️ VÀO TRẬN (PVE WAVE)</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Thông báo Toast -->
+    <div id="toast" class="fixed top-4 right-4 md:right-[21rem] lg:right-[25rem] z-50 transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-sky-500/60 text-white px-4 py-2.5 rounded-lg shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+            <span class="w-2 h-2 bg-sky-400 rotate-45"></span>
+            <span id="toast-msg"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/core/diagnostics.js"></script>
+    <script src="js/config/data.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/core/dom.js"></script>
+    <script src="js/core/stage.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/combat/damage.js"></script>
+    <script src="js/pve/waves.js"></script>
+    <script src="js/character/builder.js"></script>
+    <script src="js/ui/docks.js"></script>
+    <script src="js/combat/abilities.js"></script>
+    <script src="js/combat/weapons.js"></script>
+    <script src="js/character/animation.js"></script>
+    <script src="js/fx/projectiles.js"></script>
+    <script src="js/pve/enemies.js"></script>
+    <script src="js/core/gameloop.js"></script>
+    <script src="js/ui/toast.js"></script>
+    <script src="js/ui/controls.js"></script>
+    <script src="js/input/handlers.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
